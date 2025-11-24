@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-commerce Content Creator AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 95vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.4em;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00ff00;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+            gap: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .input-section {
+            flex: 1;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .output-section {
+            flex: 1;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            font-size: 1.4em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .upload-area {
+            border: 2px dashed #3498db;
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8fafc;
+            position: relative;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .upload-area:hover {
+            border-color: #2980b9;
+            background: #e8f4fd;
+        }
+
+        .upload-area.dragover {
+            border-color: #e74c3c;
+            background: #ffeaa7;
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            color: #3498db;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .prompt-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #bdc3c7;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            margin-bottom: 20px;
+            font-family: inherit;
+        }
+
+        .prompt-input:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: auto;
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+        }
+
+        .generate-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(46, 204, 113, 0.4);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .content-output {
+            flex: 1;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .content-output h3 {
+            color: #2c3e50;
+            margin: 15px 0 8px 0;
+            border-left: 4px solid #e74c3c;
+            padding-left: 10px;
+        }
+
+        .content-output ul, .content-output ol {
+            margin: 10px 0 10px 20px;
+        }
+
+        .content-output li {
+            margin-bottom: 5px;
+        }
+
+        .example-prompts {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .example-prompts h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .example-prompt {
+            background: white;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 8px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .example-prompt:hover {
+            background: #fff3cd;
+            transform: translateX(5px);
+        }
+
+        .status {
+            padding: 12px 25px;
+            text-align: center;
+            font-style: italic;
+            font-weight: 500;
+        }
+
+        .status.error {
+            color: #dc3545;
+            background: #f8d7da;
+            border-top: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            color: #0c5460;
+            background: #d1ecf1;
+            border-top: 1px solid #bee5eb;
+        }
+
+        .status.success {
+            color: #155724;
+            background: #d4edda;
+            border-top: 1px solid #c3e6cb;
+        }
+
+        footer {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 25px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        /* Scrollbar styling */
+        .content-output::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .content-output::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        .content-output::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+
+        .content-output::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                height: auto;
+                min-height: 100vh;
+            }
+            
+            .upload-area {
+                min-height: 150px;
+                padding: 30px 15px;
+            }
+        }
+
+        /* Loading animation */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .btn-loader {
+            animation: spin 1s linear infinite;
+        }
+
+        .feature-badge {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin: 2px;
+        }
+        
+        .input-container {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        
+        .prompt-container {
+            margin-bottom: 20px;
+        }
+        
+        .user-prompt-display {
+            background: #e8f4fd;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        
+        .user-prompt-display h4 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .content-section {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #2ecc71;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛍️ E-commerce Content Creator AI</h1>
+            <p>Generate Product Descriptions, Marketing Copy & SEO Content from Images & Prompts</p>
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                ✅ AI Content Generator Ready
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Input Section -->
+            <div class="input-section">
+                <div class="input-container">
+                    <div class="section-title">📤 Upload & Describe</div>
+                    
+                    <!-- Image Upload -->
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">📷</div>
+                        <h3>Upload Product Image</h3>
+                        <p>Drag & drop or click to upload product photo</p>
+                        <p><small>Supports JPG, PNG, WebP (Max 16MB)</small></p>
+                        <input type="file" id="imageInput" class="file-input" accept="image/*">
+                        <img id="imagePreview" class="preview-image" alt="Image preview">
+                    </div>
+
+                    <!-- Prompt Input -->
+                    <div class="prompt-container">
+                        <label for="promptInput"><strong>🎯 Content Requirements:</strong></label>
+                        <textarea 
+                            id="promptInput" 
+                            class="prompt-input" 
+                            placeholder="Describe exactly what content you need... 
+Example: 'Create marketing content for premium wireless headphones focusing on sound quality, battery life, and comfort for young professionals.'
+Example: 'Generate product descriptions for organic skincare products emphasizing natural ingredients and sustainability.'
+Example: 'Write SEO-optimized content for fitness equipment targeting home gym enthusiasts.'"
+                        ></textarea>
+                    </div>
+
+                    <!-- Example Prompts -->
+                    <div class="example-prompts">
+                        <h4>💡 Example Use Cases:</h4>
+                        <div class="example-prompt" onclick="loadExample(0)">
+                            <strong>Fashion Product:</strong> "Create product descriptions for this summer dress - highlight material quality, fit, and occasion wear"
+                        </div>
+                        <div class="example-prompt" onclick="loadExample(1)">
+                            <strong>Electronics:</strong> "Generate specs and marketing copy for this smartphone - focus on camera features, performance, and battery"
+                        </div>
+                        <div class="example-prompt" onclick="loadExample(2)">
+                            <strong>Home & Kitchen:</strong> "Write compelling descriptions for this kitchen appliance - emphasize convenience, durability, and features"
+                        </div>
+                    </div>
+                    
+                    <!-- Generate Button -->
+                    <button id="generateBtn" class="generate-btn">
+                        <span class="btn-text">🚀 Generate E-commerce Content</span>
+                        <span class="btn-loader" style="display: none;">⏳ AI is generating content...</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Output Section -->
+            <div class="output-section">
+                <div class="section-title">📝 Generated Content</div>
+                <div class="content-output" id="contentOutput">
+                    <div style="text-align: center; color: #7f8c8d; padding: 40px 20px;">
+                        <div style="font-size: 3em; margin-bottom: 20px;">📄</div>
+                        <h3>Your E-commerce Content Will Appear Here</h3>
+                        <p>Upload a product image and describe your requirements to generate:</p>
+                        <p>
+                            <span class="feature-badge">Product Titles</span>
+                            <span class="feature-badge">Descriptions</span>
+                            <span class="feature-badge">Key Features</span>
+                            <span class="feature-badge">SEO Tags</span>
+                            <span class="feature-badge">Marketing Copy</span>
+                            <span class="feature-badge">Bullet Points</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="status" id="status">✅ AI Ready! Upload an image or describe your product to generate custom e-commerce content.</div>
+        
+        <footer>
+            <p>Powered by Google Gemini AI | E-commerce Content Generator | Upload Images & Create Marketing Copy</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const uploadArea = document.getElementById('uploadArea');
+        const imageInput = document.getElementById('imageInput');
+        const imagePreview = document.getElementById('imagePreview');
+        const promptInput = document.getElementById('promptInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const contentOutput = document.getElementById('contentOutput');
+        const status = document.getElementById('status');
+
+        // Example prompts
+        const examples = [
+            "Create product descriptions for this fashion item - highlight material quality, fit, style versatility, and target audience. Include SEO-optimized titles and marketing bullet points.",
+            "Generate comprehensive marketing content for this electronic device - focus on technical specifications, user benefits, competitive advantages, and target market. Create compelling product descriptions and feature lists.",
+            "Write engaging content for this home and kitchen product - emphasize functionality, durability, ease of use, and lifestyle benefits. Include persuasive product descriptions and key selling points."
+        ];
+
+        // Current user prompt
+        let currentUserPrompt = '';
+
+        // Load example prompt
+        function loadExample(index) {
+            promptInput.value = examples[index];
+            currentUserPrompt = examples[index];
+            status.textContent = 'Example loaded! Now upload an image or generate text-only content.';
+            status.className = 'status info';
+        }
+
+        // Image upload handling
+        uploadArea.addEventListener('click', () => imageInput.click());
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                imageInput.files = files;
+                handleImageSelection(files[0]);
+            }
+        });
+
+        imageInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleImageSelection(e.target.files[0]);
+            }
+        });
+
+        function handleImageSelection(file) {
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                    status.textContent = '✅ Image uploaded successfully! Now describe your content requirements.';
+                    status.className = 'status success';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                status.textContent = 'Please select a valid image file (JPG, PNG, WebP).';
+                status.className = 'status error';
+            }
+        }
+
+        // Set loading state
+        function setLoading(isLoading) {
+            const btnText = generateBtn.querySelector('.btn-text');
+            const btnLoader = generateBtn.querySelector('.btn-loader');
+            
+            if (isLoading) {
+                btnText.style.display = 'none';
+                btnLoader.style.display = 'inline';
+                generateBtn.disabled = true;
+                promptInput.disabled = true;
+            } else {
+                btnText.style.display = 'inline';
+                btnLoader.style.display = 'none';
+                generateBtn.disabled = false;
+                promptInput.disabled = false;
+            }
+        }
+
+        // Generate content - REAL AI INTEGRATION
+        async function generateContent() {
+            const prompt = promptInput.value.trim();
+            const imageFile = imageInput.files[0];
+
+            if (!prompt && !imageFile) {
+                status.textContent = 'Please upload an image or enter a content description.';
+                status.className = 'status error';
+                return;
+            }
+
+            currentUserPrompt = prompt;
+
+            setLoading(true);
+            status.textContent = '🛍️ AI is creating your e-commerce content... This may take 10-20 seconds.';
+            status.className = 'status info';
+
+            try {
+                let response;
+                
+                if (imageFile) {
+                    // Use FormData for image uploads
+                    const formData = new FormData();
+                    formData.append('image', imageFile);
+                    formData.append('prompt', prompt);
+
+                    console.log('📤 Sending image with prompt:', prompt);
+                    response = await fetch('/create-content', {
+                        method: 'POST',
+                        body: formData
+                    });
+                } else {
+                    // Use JSON for text-only requests
+                    console.log('📤 Sending text prompt:', prompt);
+                    response = await fetch('/create-content', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ prompt: prompt })
+                    });
+                }
+
+                const data = await response.json();
+                console.log('📥 Response:', data);
+
+                if (data.success) {
+                    // Format and display the content with user prompt
+                    contentOutput.innerHTML = `
+                        <div class="user-prompt-display">
+                            <h4>🎯 Your Request:</h4>
+                            <p>"${currentUserPrompt}"</p>
+                        </div>
+                        ${formatContent(data.content)}
+                    `;
+                    status.textContent = '✅ E-commerce content generated successfully!';
+                    status.className = 'status success';
+                } else {
+                    contentOutput.innerHTML = `<div style="color: #e74c3c; text-align: center; padding: 40px;">
+                        <h3>❌ Content Generation Failed</h3>
+                        <p>${data.content}</p>
+                        <p><small>Try again with a different image or prompt.</small></p>
+                    </div>`;
+                    status.textContent = 'Error: ' + data.content;
+                    status.className = 'status error';
+                }
+            } catch (error) {
+                contentOutput.innerHTML = `<div style="color: #e74c3c; text-align: center; padding: 40px;">
+                    <h3>❌ Network Error</h3>
+                    <p>Please check your connection and try again.</p>
+                    <p><small>Error: ${error.message}</small></p>
+                </div>`;
+                status.textContent = 'Network error: ' + error.message;
+                status.className = 'status error';
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Format the AI response
+        function formatContent(content) {
+            if (!content) return '<p>No content generated.</p>';
+            
+            // Convert markdown-like formatting to HTML with better structure
+            let formatted = content
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/🎯\s*\*?PRODUCT TITLES\*?/gi, '</div><div class="content-section"><h3>🎯 PRODUCT TITLES</h3>')
+                .replace(/📝\s*\*?PRODUCT DESCRIPTION\*?/gi, '</div><div class="content-section"><h3>📝 PRODUCT DESCRIPTION</h3>')
+                .replace(/✨\s*\*?KEY FEATURES\*?/gi, '</div><div class="content-section"><h3>✨ KEY FEATURES</h3>')
+                .replace(/🏷️\s*\*?SEO TAGS\*?/gi, '</div><div class="content-section"><h3>🏷️ SEO TAGS</h3>')
+                .replace(/💬\s*\*?MARKETING COPY\*?/gi, '</div><div class="content-section"><h3>💬 MARKETING COPY</h3>')
+                .replace(/🎨\s*\*?TARGET AUDIENCE\*?/gi, '</div><div class="content-section"><h3>🎨 TARGET AUDIENCE</h3>')
+                .replace(/\n\n/g, '</p><p>')
+                .replace(/\n/g, '<br>')
+                .replace(/(\d+\.)\s/g, '<br>$1 ')
+                .replace(/(-)\s/g, '<br>$1 ');
+
+            // Wrap in proper paragraphs and add closing div
+            formatted = `<div class="content-section">${formatted}</div>`;
+            
+            return formatted;
+        }
+
+        // Event listeners
+        generateBtn.addEventListener('click', generateContent);
+        
+        promptInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                e.preventDefault();
+                generateContent();
+            }
+        });
+
+        // Update current prompt when user types
+        promptInput.addEventListener('input', (e) => {
+            currentUserPrompt = e.target.value.trim();
+        });
+
+        // Test connection on load
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch('/health');
+                const data = await response.json();
+                if (data.status === 'healthy') {
+                    console.log('✅ Server is healthy');
+                    status.textContent = '✅ AI System Ready! Enter your product details to generate content.';
+                }
+            } catch (error) {
+                console.log('❌ Server health check failed');
+                status.textContent = '⚠️ Server connection issue. Please refresh the page.';
+                status.className = 'status error';
+            }
+        });
+
+        // Initial focus
+        promptInput.focus();
+    </script>
+</body>
+</html>
